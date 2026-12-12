@@ -17,6 +17,7 @@ interface Props {
   publishedTime?: string;
   /** Override canonical path; defaults to the current URL pathname. */
   canonicalPath?: string;
+  preloadFiraSans600?: boolean;
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   image,
   publishedTime,
   canonicalPath,
+  preloadFiraSans600,
 } = Astro.props;
 
 const pageTitle = `${title} | ${SITE.title}`;
@@ -109,13 +111,15 @@ if (variant === 'default' && jsonLd !== 'none') {
   type="font/woff2"
   crossorigin
 />
-<link
-  rel="preload"
-  href="/fonts/fira-sans-600-latin.woff2"
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
+{preloadFiraSans600 && (
+  <link
+    rel="preload"
+    href="/fonts/fira-sans-600-latin.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+)}
 <link
   rel="preload"
   href="/fonts/jetbrains-mono-latin.woff2"
