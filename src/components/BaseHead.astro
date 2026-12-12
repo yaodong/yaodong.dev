@@ -13,8 +13,10 @@ interface Props {
   jsonLd?: 'WebSite' | 'WebPage' | 'BlogPosting' | 'none';
   /** Root-relative OG image path, e.g. /assets/images/og/foo.png (posts only). */
   image?: string;
-  /** ISO string for article:published_time / datePublished / dateModified. */
+  /** ISO string for article:published_time / datePublished. */
   publishedTime?: string;
+  /** ISO string for dateModified. */
+  modifiedTime?: string;
   /** Override canonical path; defaults to the current URL pathname. */
   canonicalPath?: string;
 }
@@ -27,6 +29,7 @@ const {
   jsonLd = 'WebPage',
   image,
   publishedTime,
+  modifiedTime,
   canonicalPath,
 } = Astro.props;
 
@@ -60,7 +63,7 @@ if (variant === 'default' && jsonLd !== 'none') {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       author: person,
-      dateModified: publishedTime,
+      dateModified: modifiedTime,
       datePublished: publishedTime,
       description,
       headline: title,

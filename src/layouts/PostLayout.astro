@@ -28,6 +28,7 @@ const {
   body,
   description,
   created_date,
+  updated_date,
   image,
   publishedTime,
   canonicalPath,
@@ -72,6 +73,7 @@ const readingMinutes = Math.max(1, Math.round(words / 230));
   jsonLd="BlogPosting"
   image={image}
   publishedTime={publishedTime}
+  modifiedTime={(updated_date ?? created_date).toISOString()}
   canonicalPath={canonicalPath}
 >
   <main id="main-content" tabindex="-1" class="page-main page-main--post">
