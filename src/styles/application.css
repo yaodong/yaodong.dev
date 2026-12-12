@@ -1372,6 +1372,11 @@ button {
   border-radius: 3px;
 }
 
+.copy-page__main:focus-visible,
+.copy-page__caret:focus-visible {
+  outline-offset: -3px;
+}
+
 /* Scrollers made focusable by BaseLayout's script keep their own corners. A
    figure's drawing spans its card, so its ring sits inside the border. */
 .prose pre:focus-visible,
