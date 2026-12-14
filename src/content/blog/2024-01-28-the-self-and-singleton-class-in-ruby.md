@@ -239,7 +239,7 @@ In Ruby,
 
 ## References
 
-- [Understanding Ruby Singleton Classes](https://devalot.com/articles/2008/09/ruby-singleton)
+- [Understanding Ruby Singleton Classes](https://freerangebits.com/posts/2008/09/ruby-singleton/)
 - [What is the Singleton Class in Ruby?](https://maximomussini.com/posts/understanding-the-singleton-class/)
 - [Self in Ruby: A Comprehensive Overview](https://airbrake.io/blog/ruby/self-ruby-overview)
 - [Metaprogramming in Ruby: It's All About the Self](https://yehudakatz.com/2009/11/15/metaprogramming-in-ruby-its-all-about-the-self/)
