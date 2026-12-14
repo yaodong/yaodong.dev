@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir } from "fs/promises";
 import { join, basename, dirname } from "path";
 import { fileURLToPath } from "url";
 import matter from "gray-matter";
+import { readingMinutes } from "../src/lib/reading-time";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -129,16 +130,27 @@ async function fitTitleFontSize(title: string, fonts: Fonts): Promise<number> {
   return best;
 }
 
+// Masthead meta: "<created date> · <N> min", with the reading time shared
+// with the post page.
+export function cardMeta(
+  data: { created_date?: string | Date },
+  content: string,
+): string {
+  const minutes = `${readingMinutes(content)} min`;
+  if (!data.created_date) return minutes;
+  const date = new Date(data.created_date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return `${date} · ${minutes}`;
+}
+
 async function generateOgImage(postPath: string) {
   const fileContent = await readFile(postPath, "utf-8");
   const { data, content } = matter(fileContent);
   const title = data.title || "Untitled Post";
-
-  // Reading time (~200 wpm). Drop inline SVG figures so diagram markup
-  // doesn't count as prose.
-  const prose = content.replace(/<svg[\s\S]*?<\/svg>/g, " ");
-  const wordCount = prose.trim().split(/\s+/).length;
-  const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
   // Fonts: Fira Sans SemiBold for the title, JetBrains Mono SemiBold
   // for the mark — both weight 600, mirroring the site's heading/logo.
@@ -151,16 +163,7 @@ async function generateOgImage(postPath: string) {
     { name: "JetBrains Mono", data: monoSemiBold, weight: 600, style: "normal" },
   ];
 
-  // Masthead date, from created_date (posts sort and display by it).
-  const date = data.created_date
-    ? new Date(data.created_date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      })
-    : null;
-  const meta = date ? `${date} · ${readingTime} min` : `${readingTime} min`;
+  const meta = cardMeta(data, content);
 
   // Poster-scale title, auto-fit to the card: measure the wrapped title and
   // pick the largest size that fits, so long titles shrink instead of
@@ -275,14 +278,16 @@ async function generateOgImage(postPath: string) {
 }
 
 // Main
-const args = process.argv.slice(2);
-if (args.length === 0) {
-  console.error("Usage: bun run generate:og <post-path>");
-  console.error("Example: bun run generate:og _posts/2025-12-23-my-post.md");
-  process.exit(1);
-}
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  if (args.length === 0) {
+    console.error("Usage: bun run generate:og <post-path>");
+    console.error("Example: bun run generate:og _posts/2025-12-23-my-post.md");
+    process.exit(1);
+  }
 
-generateOgImage(args[0]).catch((err) => {
-  console.error("Error generating OG image:", err);
-  process.exit(1);
-});
+  generateOgImage(args[0]).catch((err) => {
+    console.error("Error generating OG image:", err);
+    process.exit(1);
+  });
+}
