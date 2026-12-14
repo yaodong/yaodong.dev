@@ -224,21 +224,25 @@ const year = new Date().getFullYear();
       })();
     </script>
 
-    <script is:inline>
-      // Analytics loads after the page has finished loading, so it never
-      // competes with the essay for bandwidth or the main thread.
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+    <script is:inline define:vars={{ host: new URL(SITE.url).hostname, id: SITE.googleAnalyticsId }}>
+      // Analytics runs only on the production host, so local and preview
+      // builds never report page views. It loads after the page has finished
+      // loading, so it never competes with the essay for bandwidth or the
+      // main thread.
+      if (location.hostname === host) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', id);
+        window.addEventListener('load', function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+          document.body.appendChild(s);
+        });
       }
-      gtag('js', new Date());
-      gtag('config', 'G-E8XC309H1N');
-      window.addEventListener('load', function () {
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-E8XC309H1N';
-        document.body.appendChild(s);
-      });
     </script>
   </body>
 </html>
