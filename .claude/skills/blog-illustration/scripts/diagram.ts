@@ -29,14 +29,14 @@
  *   d.save("scripts/figures/out/my-figure");
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
 const REPO = resolve(import.meta.dir, "../../../..");
 const CSS = resolve(REPO, "src/styles/application.css");
 const FONTS_CSS = resolve(REPO, "src/styles/fonts.css");
 const POSTS = resolve(REPO, "src/content/blog");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // Style constants. Keep these stable so every figure looks like the same family.
 // Sizes are in viewBox units. On wide screens the drawing renders at about its
@@ -501,11 +501,21 @@ function segHitsRect([x1, y1]: Point, [x2, y2]: Point, [rx0, ry0, rx1, ry1]: num
   return t0 < t1;
 }
 
+export function resolveChrome(chromePath: string | undefined, which = Bun.which): string | null {
+  for (const candidate of [chromePath, "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", MAC_CHROME]) {
+    if (!candidate) continue;
+    const executable = which(candidate);
+    if (executable) return executable;
+  }
+  return null;
+}
+
 /** Screenshots the figure inside a page that loads the site's own CSS and
  *  fonts, once per color scheme, with headless Chrome. The raw stylesheet skips
  *  Tailwind's base layer, so the page sets border-box sizing itself. */
 function renderPreviews(block: string, out: string, height: number) {
-  if (!existsSync(CHROME)) {
+  const chrome = resolveChrome(process.env.CHROME_PATH);
+  if (!chrome) {
     console.log("WARNING: Google Chrome not found; skipped previews");
     return false;
   }
@@ -521,7 +531,7 @@ function renderPreviews(block: string, out: string, height: number) {
     );
     const png = resolve(dirname(out), `${basename(out)}-${theme}.png`);
     const run = Bun.spawnSync([
-      CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
+      chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
       "--force-device-scale-factor=1", `--window-size=1000,${Math.trunc(height) + 260}`, `--screenshot=${png}`,
       `file://${page}`,
     ]);
