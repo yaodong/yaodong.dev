@@ -235,9 +235,13 @@ const chatgptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
       })
     );
 
-    // Selecting a link item closes the menu (links navigate on their own).
+    // Selecting a link item closes the menu (links navigate on their own) and,
+    // as the link is now hidden, hands focus back to the toggle.
     menu?.querySelectorAll('a.copy-page__item').forEach((link) =>
-      link.addEventListener('click', () => closeMenu())
+      link.addEventListener('click', () => {
+        closeMenu();
+        toggle?.focus();
+      })
     );
 
     // Close when keyboard focus leaves the control entirely.
