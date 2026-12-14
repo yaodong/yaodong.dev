@@ -734,6 +734,16 @@ a {
     forced-color-adjust: none;
     background: CanvasText;
   }
+
+  .prose .fig-draw > svg {
+    --color-bg: Canvas;
+    --color-bg-subtle: Canvas;
+    --color-text: CanvasText;
+    --color-text-body: CanvasText;
+    --color-text-secondary: CanvasText;
+    --color-text-muted: CanvasText;
+    --color-accent: LinkText;
+  }
 }
 
 /* Figures are framed cards: a title and subtitle, the drawing, and a caption
