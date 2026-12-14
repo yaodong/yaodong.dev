@@ -141,11 +141,8 @@ const minutes = readingMinutes(body);
   </main>
 
   <script is:inline>
-    // "← back" returns to wherever the reader came from on this site (home,
-    // archive, another post), with its scroll position; a direct visit or a
-    // new tab falls back to the home page. Jumping to an anchor on this page
-    // (skip link, footnotes) adds history entries, so after one the link just
-    // follows its href instead of stepping back through them.
+    // Restore the referrer's scroll position only if it's the previous entry.
+    // An anchor jump can leave another entry for this post there, even after reload.
     (function () {
       var link = document.querySelector('[data-back-link]');
       if (!link || !document.referrer) return;
@@ -157,13 +154,16 @@ const minutes = readingMinutes(body);
       }
       if (from.origin !== location.origin || from.pathname === location.pathname) return;
       link.href = from.pathname + from.search;
-      var jumped = false;
-      window.addEventListener('hashchange', function () {
-        jumped = true;
-      });
       link.addEventListener('click', function (event) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (!jumped && history.length > 1) {
+        var navigation = window.navigation;
+        var index = navigation?.currentEntry?.index;
+        if (!(index > 0)) return;
+        var previous = navigation.entries()[index - 1];
+        if (!previous?.url || previous.sameDocument) return;
+        var previousUrl = new URL(previous.url);
+        previousUrl.hash = '';
+        if (previousUrl.href === from.href) {
           event.preventDefault();
           history.back();
         }
