@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { SITE, postSlug, postDatePrefix } from '../lib/site';
+import { SITE, postSlug } from '../lib/site';
 
 // Hand-rolled to preserve the exact /sitemap.xml URL referenced by robots.txt
 // (the @astrojs/sitemap integration emits /sitemap-index.xml instead).
@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
 
   const postUrls = posts.map((p) => ({
     loc: `${SITE.url}/${postSlug(p.id)}/`,
-    lastmod: `${postDatePrefix(p.id)}T00:00:00+00:00`,
+    lastmod: (p.data.updated_date ?? p.data.created_date).toISOString(),
   }));
 
   const pageUrls = [
