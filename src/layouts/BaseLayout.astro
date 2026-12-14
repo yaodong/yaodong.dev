@@ -112,6 +112,7 @@ const year = new Date().getFullYear();
         var media = window.matchMedia('(prefers-color-scheme: dark)');
         var metas = document.querySelectorAll('meta[data-theme-color]');
         var metaColors = { light: '#FBFBFA', dark: '#151514' };
+        var selectedTheme = getStoredTheme();
 
         // Storage can throw (blocked cookies, sandboxed webviews); fall back to
         // the system preference instead of breaking the toggle.
@@ -131,7 +132,7 @@ const year = new Date().getFullYear();
         }
 
         function getCurrentTheme() {
-          return getStoredTheme() || (media.matches ? 'dark' : 'light');
+          return selectedTheme || (media.matches ? 'dark' : 'light');
         }
 
         // Keep the browser chrome in step with a forced theme.
@@ -148,25 +149,25 @@ const year = new Date().getFullYear();
           toggle.setAttribute('aria-pressed', String(getCurrentTheme() === 'dark'));
         }
 
-        function applyTheme(theme) {
+        function applyTheme() {
           root.classList.remove('light', 'dark');
-          if (theme) root.classList.add(theme);
-          syncThemeColor(theme);
+          if (selectedTheme) root.classList.add(selectedTheme);
+          syncThemeColor(selectedTheme);
           syncToggle();
         }
 
-        applyTheme(getStoredTheme());
+        applyTheme();
 
         if (toggle) {
           toggle.addEventListener('click', function () {
-            var next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-            storeTheme(next);
-            applyTheme(next);
+            selectedTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            storeTheme(selectedTheme);
           });
         }
 
         media.addEventListener('change', function () {
-          if (!getStoredTheme()) applyTheme(null);
+          if (!selectedTheme) applyTheme();
         });
       })();
     </script>
