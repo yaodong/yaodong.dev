@@ -96,11 +96,13 @@ html {
   accent-color: var(--color-text);
 }
 
-:root.dark {
-  color-scheme: dark;
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+  }
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
   }
@@ -827,7 +829,7 @@ a {
    and border), so the title and caption wrap to the card while the drawing keeps
    a legible size and scrolls sideways inside it. The hint stays pinned while the
    drawing scrolls. */
-@media (max-width: 841px) {
+@media screen and (max-width: 841px) {
   .prose .fig-draw {
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -919,6 +921,25 @@ a {
 
   .prose code {
     font-size: 0.8em;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --color-bg: #fff;
+  }
+
+  .prose figure {
+    width: auto;
+    margin-inline: 0;
+  }
+
+  .prose pre {
+    print-color-adjust: exact;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 
