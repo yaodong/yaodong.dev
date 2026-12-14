@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import CopyPage from '../components/CopyPage.astro';
 import { SITE } from '../lib/site';
 import { isoDate } from '../lib/date';
+import { readingMinutes } from '../lib/reading-time';
 
 interface RelatedPost {
   slug: string;
@@ -55,15 +56,7 @@ const slug = canonicalPath.replace(/^\/|\/$/g, '');
 const mdUrl = `${SITE.url}/${slug}.md`;
 const pageUrl = `${SITE.url}${canonicalPath}`;
 
-// Rough reading time from the Markdown source: drop code, HTML tags and link
-// targets, then count words at ~230 wpm.
-const words = body
-  .replace(/```[\s\S]*?```/g, ' ')
-  .replace(/<[^>]+>/g, ' ')
-  .replace(/\]\([^)]*\)/g, ']')
-  .split(/\s+/)
-  .filter((w) => /\w/.test(w)).length;
-const readingMinutes = Math.max(1, Math.round(words / 230));
+const minutes = readingMinutes(body);
 ---
 
 <BaseLayout
@@ -105,7 +98,7 @@ const readingMinutes = Math.max(1, Math.round(words / 230));
               )
             }
             <span class="post-meta__dot" aria-hidden="true">&middot;</span>
-            <span>{readingMinutes} min read</span>
+            <span>{minutes} min read</span>
           </div>
           <CopyPage title={title} mdUrl={mdUrl} pageUrl={pageUrl} />
         </div>
